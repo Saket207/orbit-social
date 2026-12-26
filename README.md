@@ -1,10 +1,20 @@
 # Orbit Social
 
-A social app where every post is a postcard. You get your own postage stamp, your city goes on the postmark, and a like comes down as a red ink stamp. The look is taken from 1970s travel posters and airmail.
+A full-stack social app where every post is a postcard. You get your own postage stamp, your city goes on the postmark, and a like comes down as a red ink stamp. The look is taken from 1970s travel posters and airmail.
 
-**Live app:** https://orbit-social-virid.vercel.app
+**[Open the live app](https://orbit-social-virid.vercel.app)** · **[Watch the demo with voiceover](https://orbit-social-virid.vercel.app/demo.mp4)**
+
+<a href="https://orbit-social-virid.vercel.app/demo.mp4"><img src="docs/video.jpg" alt="Play the demo video" width="720"></a>
+
+## Try it in one click
+
+Press **Try the demo** on the home page. It opens an account that already has posts, likes, comments, follows and unread activity, so there is no form to fill in. The sample people and posts are made up for the demo, and anything a visitor changes in them is put back the next time someone opens it.
+
+To test signing up, press **Autofill sample details** on the sign-up page. When writing a post, **Autofill** adds a message, a card design and a picture.
 
 The backend runs on a free plan that sleeps when nobody is using it, so the first visit can take about a minute.
+
+## Screenshots
 
 <img src="docs/desktop.png" alt="The feed on a desktop" width="640">
 
@@ -84,6 +94,7 @@ npm test
 ```
 backend/src
   models/        User and Post
+  demo/          sample people and posts for the demo account
   controllers/   what each request does
   routes/        which address runs which controller
   middleware/    login check, image upload, errors
@@ -103,6 +114,7 @@ frontend/src
 | --- | --- | --- | --- |
 | POST | `/api/auth/signup` | | Create an account |
 | POST | `/api/auth/login` | | Log in |
+| POST | `/api/auth/demo` | | Open the demo account and restore its sample content |
 | GET | `/api/posts?sort=latest\|likes\|comments&cursor=` | | One page of the feed |
 | GET | the same, with `author=`, `tag=` or `q=` | | Posts by one person, with one hashtag, or matching a search |
 | GET | the same, with `list=following\|saved` or `mine=true` | yes | Posts from people you follow, saved posts, your posts |
@@ -129,6 +141,7 @@ frontend/src
 - **Atomic likes.** "Not liked yet" and "add the like" are one database operation, so a double tap cannot count twice.
 - **Paper stays paper.** A postcard sets its own light or dark colours with a `data-light` or `data-dark` attribute, so it looks the same in both themes.
 - **3D loads last.** three.js is in its own file, fetched after the page, so it doesn't hold up the feed. It pauses when it is off the screen.
+- **A demo that repairs itself.** The sample content has fixed ids, so adding it again never makes copies. Likes and comments from visitors are kept. Nobody can log in to the sample accounts with a password.
 - **Photos in MongoDB.** Render's free disk is wiped on restart. The browser shrinks photos to 1280px first, and the feed query never loads them. A larger app would use object storage such as S3 or Cloudinary.
 
 ## Deploy
