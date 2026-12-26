@@ -2,7 +2,10 @@
 
 A mini social post app. Sign up, post text or a photo, and like and comment on what others share. The design takes its cues from the TaskPlanet app: a blue bar with a raised active icon, pill filters and white cards.
 
-![The feed on a desktop](docs/desktop.png)
+<p>
+  <img src="docs/desktop.png" alt="The feed on a desktop" height="380">
+  <img src="docs/phone.png" alt="The feed on a phone" height="380">
+</p>
 
 ## Features
 
