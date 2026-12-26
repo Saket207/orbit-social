@@ -1,27 +1,26 @@
-import { Box, Chip } from '@mui/material';
+import { Box, ButtonBase } from '@mui/material';
+import { focusRing, motion } from '../styles.js';
 
-const TABS = [
-  { view: 'all', label: 'All posts' },
-  { view: 'liked', label: 'Most liked' },
-  { view: 'discussed', label: 'Most commented' },
-];
-
-export default function FeedTabs({ view, onChange }) {
+// A row of choices. The bar under the chosen one slides across.
+export default function FeedTabs({ tabs, value, onChange }) {
+  const index = tabs.findIndex((tab) => tab.id === value);
   return (
-    <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', scrollbarWidth: 'none', p: 0.5, m: -0.5 }}>
-      {TABS.map((tab) => {
-        const active = tab.view === view;
-        return (
-          <Chip
-            key={tab.view}
-            label={tab.label}
-            aria-pressed={active}
-            onClick={() => onChange(tab.view)}
-            color={active ? 'primary' : 'default'}
-            sx={{ height: 38, px: 0.5, fontSize: 15, fontWeight: 600, ...(!active && { bgcolor: '#fff' }) }}
-          />
-        );
-      })}
+    <Box role="group" aria-label="Show" sx={{ position: 'relative', display: 'grid', gridTemplateColumns: `repeat(${tabs.length}, 1fr)`, borderBottom: 2, borderColor: 'divider' }}>
+      {tabs.map((tab, i) => (
+        <ButtonBase
+          key={tab.id}
+          aria-pressed={i === index}
+          onClick={() => onChange(tab.id)}
+          sx={{ height: 46, fontSize: { xs: 15, sm: 17 }, fontWeight: 700, color: i === index ? 'text.primary' : 'text.secondary', '&:hover': { color: 'text.primary' }, ...focusRing }}
+        >
+          {tab.label}
+        </ButtonBase>
+      ))}
+      <Box
+        aria-hidden
+        style={{ transform: `translateX(${index * 100}%)`, width: `${100 / tabs.length}%` }}
+        sx={{ position: 'absolute', bottom: -3, left: 0, height: 5, bgcolor: 'secondary.main', borderRadius: 3, ...motion({ transition: 'transform .35s cubic-bezier(.3,1.2,.4,1)' }) }}
+      />
     </Box>
   );
 }

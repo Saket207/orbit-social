@@ -58,6 +58,18 @@ export const api = {
   getLikes: (id) => request(`/posts/${id}/likes`),
   getComments: (id) => request(`/posts/${id}/comments`),
   addComment: (id, text) => request(`/posts/${id}/comments`, { method: 'POST', body: { text } }),
+  deleteComment: (id, commentId) => request(`/posts/${id}/comments/${commentId}`, { method: 'DELETE' }),
+  getPost: (id) => request(`/posts/${id}`),
+  editPost: (id, text) => request(`/posts/${id}`, { method: 'PATCH', body: { text } }),
+  setSaved: (id, saved) => request(`/posts/${id}/save`, { method: saved ? 'POST' : 'DELETE' }),
+  getTags: () => request('/posts/tags'),
+
+  getMe: () => request('/users/me'),
+  updateMe: (body) => request('/users/me', { method: 'PATCH', body }),
+  getActivity: () => request('/users/me/activity'),
+  getUsers: (q = '') => request(`/users?${new URLSearchParams({ q })}`),
+  getProfile: (username) => request(`/users/${encodeURIComponent(username)}`),
+  setFollow: (username, on) => request(`/users/${username}/follow`, { method: on ? 'POST' : 'DELETE' }),
 };
 
 export const imageUrl = (id) => `${BASE}/posts/${id}/image`;

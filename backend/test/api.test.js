@@ -153,3 +153,91 @@ test('"mine" shows only my posts and needs a login', async () => {
   assert.equal(body.posts.length, 12);
   assert.ok(body.posts.every((p) => p.username === 'ravi'));
 });
+
+test('hashtags, search and author lists find the right posts', async () => {
+  await newPost(asha, 'Rain and #Chai, then more #chai (a+b)');
+  const find = async (query) => (await api.get('/api/posts').query(query)).body.posts;
+  assert.equal((await find({ tag: 'CHAI' })).length, 1);
+  assert.equal((await find({ q: 'a+b' })).length, 1);
+  assert.equal((await find({ q: '.*' })).length, 0);
+  assert.ok((await find({ author: 'asha' })).every((p) => p.username === 'asha'));
+  const { body } = await api.get('/api/posts/tags');
+  assert.deepEqual(body.tags, [{ tag: 'chai', count: 1 }]);
+});
+
+test('only the author can edit a post, and an edit cannot empty it', async () => {
+  const { _id } = await newPost(asha, 'first #draft');
+  const edit = (auth, text) => api.patch(`/api/posts/${_id}`).set(auth).send({ text });
+  assert.equal((await edit(ravi, 'mine now')).status, 404);
+  assert.equal((await edit(asha, ' ')).status, 400);
+  const { body } = await edit(asha, 'second #version');
+  assert.equal(body.post.text, 'second #version');
+  assert.ok(body.post.editedAt);
+  assert.equal((await api.get('/api/posts?tag=draft')).body.posts.length, 0);
+});
+
+test('saved posts are private to each person', async () => {
+  const { _id } = await newPost(ravi, 'save me');
+  await api.post(`/api/posts/${_id}/save`).set(asha);
+  await api.post(`/api/posts/${_id}/save`).set(asha);
+  const saved = async (auth) => (await api.get('/api/posts?list=saved').set(auth)).body.posts;
+  assert.equal((await saved(asha)).length, 1);
+  assert.equal((await saved(asha))[0].savedByMe, true);
+  assert.equal((await saved(ravi)).length, 0);
+  assert.equal((await api.get('/api/posts?list=saved')).status, 401);
+  await api.delete(`/api/posts/${_id}/save`).set(asha);
+  assert.equal((await saved(asha)).length, 0);
+});
+
+test('following someone fills the following list and their follower count', async () => {
+  assert.equal((await api.post('/api/users/asha/follow').set(asha)).status, 400);
+  assert.equal((await api.post('/api/users/nobody.here/follow').set(asha)).status, 404);
+  const res = await api.post('/api/users/ravi/follow').set(asha);
+  assert.deepEqual(res.body, { followedByMe: true, followers: 1 });
+
+  const { posts } = (await api.get('/api/posts?list=following&limit=30').set(asha)).body;
+  assert.ok(posts.length > 0 && posts.every((p) => p.username === 'ravi'));
+  const { profile } = (await api.get('/api/users/ravi').set(asha)).body;
+  assert.equal(profile.followedByMe, true);
+  assert.equal(profile.email, undefined);
+  assert.equal((await api.delete('/api/users/ravi/follow').set(asha)).body.followers, 0);
+});
+
+test('profiles can be edited, within limits', async () => {
+  const edit = (body) => api.patch('/api/users/me').set(asha).send(body);
+  const { body } = await edit({ bio: ' Hello ', city: 'Pune', stamp: 'rocket', username: 'hacker' });
+  assert.equal(body.user.bio, 'Hello');
+  assert.equal(body.user.username, 'asha');
+  assert.equal((await edit({ stamp: 'nope' })).status, 400);
+  assert.equal((await edit({ bio: 'x'.repeat(161) })).status, 400);
+  const { posts } = (await api.get('/api/posts?author=asha')).body;
+  assert.equal(posts[0].stamp, 'rocket');
+  assert.equal(posts[0].city, 'Pune');
+});
+
+test('activity shows what others did, and opening it clears the count', async () => {
+  const { _id } = await newPost(asha, 'activity');
+  const before = (await api.get('/api/users/me/activity').set(asha)).body.events.length;
+  await api.post(`/api/posts/${_id}/like`).set(ravi);
+  await api.post(`/api/posts/${_id}/like`).set(asha);
+  await api.post(`/api/posts/${_id}/comments`).set(ravi).send({ text: 'Hi' });
+  assert.equal((await api.get('/api/users/me').set(asha)).body.unread, 2);
+  const { events } = (await api.get('/api/users/me/activity').set(asha)).body;
+  assert.equal(events.length, before + 2);
+  assert.equal(events[0].type, 'comment');
+  assert.equal(events[0].username, 'ravi');
+  assert.equal((await api.get('/api/users/me').set(asha)).body.unread, 0);
+});
+
+test('a comment can be deleted by its writer or the post author, and nobody else', async () => {
+  const meera = await signup('meera');
+  const { _id } = await newPost(asha, 'comments');
+  const add = async () =>
+    (await api.post(`/api/posts/${_id}/comments`).set(ravi).send({ text: 'x' })).body.comment._id;
+  const [one, two] = [await add(), await add()];
+  const remove = (auth, id) => api.delete(`/api/posts/${_id}/comments/${id}`).set(auth);
+  assert.equal((await remove(meera, one)).status, 404);
+  assert.equal((await remove(ravi, one)).body.commentsCount, 1);
+  assert.equal((await remove(asha, two)).body.commentsCount, 0);
+  assert.equal((await remove(asha, two)).status, 404);
+});

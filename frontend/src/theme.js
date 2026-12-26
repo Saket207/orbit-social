@@ -1,34 +1,63 @@
 import { createTheme } from '@mui/material/styles';
 
-// Colours follow the TaskPlanet look: strong blue, orange accent, white cards.
+// Printing-ink colours from old airmail and space-age stamps.
+export const ink = {
+  navy: '#1a2456',
+  blue: '#2746c7',
+  red: '#d8321f',
+  orange: '#f0702c',
+  marigold: '#f7b52c',
+  pink: '#f59ab0',
+  mint: '#8fd0b4',
+  sky: '#c5daec',
+  paper: '#fffaf0',
+};
+
+const day = {
+  primary: { main: ink.blue, dark: '#1c3499', contrastText: ink.paper },
+  secondary: { main: ink.red },
+  error: { main: '#c42a18' },
+  background: { default: ink.sky, paper: ink.paper },
+  text: { primary: ink.navy, secondary: '#4f5a86' },
+  divider: '#1a24562e',
+  rail: '#b2cce3', // raised areas on the page background
+};
+
+const night = {
+  primary: { main: ink.marigold, dark: '#ffc957', contrastText: ink.navy },
+  secondary: { main: '#ff7d66' },
+  error: { main: '#ff8a76' },
+  background: { default: '#0f1537', paper: '#1c2553' },
+  text: { primary: '#fbf1dc', secondary: '#b6bde0' },
+  divider: '#fbf1dc2e',
+  rail: '#182049',
+};
+
+export const display = '"Shrikhand", Georgia, serif';
+export const postal = '"Barlow Condensed", "Arial Narrow", sans-serif';
+
 export default createTheme({
-  palette: {
-    primary: { main: '#3f51d9', dark: '#2f3fb8', light: '#e9ecfd' },
-    secondary: { main: '#e8973a' },
-    info: { main: '#1b2140' },
-    success: { main: '#1f7a5c' },
-    error: { main: '#d6402f' },
-    background: { default: '#f3f5fb', paper: '#ffffff' },
-    text: { primary: '#1b2140', secondary: '#5d6481' },
-    divider: '#e3e7f3',
-  },
-  shape: { borderRadius: 12 },
+  // Adds data-light or data-dark to <html>. A postcard sets its own, because paper stays paper at night.
+  cssVariables: { colorSchemeSelector: 'data' },
+  colorSchemes: { light: { palette: day }, dark: { palette: night } },
+  shape: { borderRadius: 6 },
   typography: {
-    fontFamily: '"Outfit Variable", system-ui, sans-serif',
-    button: { textTransform: 'none', fontWeight: 600 },
-    h1: { fontSize: '1.75rem', fontWeight: 700 },
-    h2: { fontSize: '1.2rem', fontWeight: 700 },
+    fontFamily: '"Familjen Grotesk Variable", system-ui, sans-serif',
+    button: { textTransform: 'none', fontWeight: 700, fontSize: 16 },
+    h1: { fontFamily: display, fontWeight: 400, fontSize: '2.6rem', lineHeight: 1.02 },
+    h2: { fontFamily: display, fontWeight: 400, fontSize: '1.9rem', lineHeight: 1.1 },
+    h3: { fontWeight: 700, fontSize: '1.05rem' },
   },
   components: {
     MuiButton: {
       defaultProps: { disableElevation: true },
-      styleOverrides: { root: { borderRadius: 999, minHeight: 40 } },
+      styleOverrides: { root: { borderRadius: 999, minHeight: 44, paddingInline: 20 } },
     },
-    MuiCard: {
-      defaultProps: { elevation: 0 },
-      styleOverrides: {
-        root: { borderRadius: 16, boxShadow: '0 1px 2px #1b214014, 0 4px 14px #1b21400d' },
-      },
-    },
+    MuiButtonBase: { styleOverrides: { root: { fontFamily: 'inherit' } } },
+    MuiAlert: { styleOverrides: { filled: { fontWeight: 600, '&.MuiAlert-colorSuccess, &.MuiAlert-colorInfo': { backgroundColor: ink.navy, color: ink.paper } } } },
+    MuiPaper: { styleOverrides: { root: { backgroundImage: 'none' } } },
+    MuiMenu: { styleOverrides: { paper: { borderRadius: 10 } } },
+    MuiDialog: { styleOverrides: { paper: { borderRadius: 10 } } },
+    MuiDialogTitle: { styleOverrides: { root: { fontFamily: display, fontWeight: 400, fontSize: '1.6rem' } } },
   },
 });

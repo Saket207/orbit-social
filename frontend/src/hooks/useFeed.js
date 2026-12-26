@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '../api/client.js';
 
-// Which request each tab of the feed makes.
-const VIEW_PARAMS = {
-  all: { sort: 'latest' },
-  liked: { sort: 'likes' },
-  discussed: { sort: 'comments' },
-  mine: { sort: 'latest', mine: 'true' },
-};
-
-// Loads the feed one page at a time and holds the posts on screen.
-export function useFeed(view, userId) {
+// Loads a list of posts one page at a time and holds the posts on screen.
+// `params` says which list, for example { sort: 'likes' } or { author: 'asha' }.
+export function useFeed(params, userId) {
+  const query = JSON.stringify(params); // text, so that an equal object doesn't cause a reload
   const [posts, setPosts] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ready | error
   const [cursor, setCursor] = useState(null);
@@ -18,7 +12,7 @@ export function useFeed(view, userId) {
 
   const load = useCallback(
     async (from) => {
-      // Cancel an older request, so a slow reply for another tab cannot overwrite this one.
+      // Cancel an older request, so a slow reply for another list cannot overwrite this one.
       controller.current?.abort();
       const current = new AbortController();
       controller.current = current;
@@ -26,8 +20,7 @@ export function useFeed(view, userId) {
       if (!from) setPosts([]);
 
       try {
-        const params = { ...VIEW_PARAMS[view], ...(from && { cursor: from }) };
-        const data = await api.getFeed(params, current.signal);
+        const data = await api.getFeed({ ...JSON.parse(query), ...(from && { cursor: from }) }, current.signal);
         setPosts((old) => {
           if (!from) return data.posts;
           // Counts can change while scrolling and move a post between pages, so skip repeats.
@@ -40,10 +33,10 @@ export function useFeed(view, userId) {
         if (err.name !== 'AbortError') setStatus('error');
       }
     },
-    [view]
+    [query]
   );
 
-  // Start again when the tab changes or when someone logs in or out.
+  // Start again when the list changes or when someone logs in or out.
   useEffect(() => {
     setCursor(null);
     load(null);
@@ -56,7 +49,7 @@ export function useFeed(view, userId) {
     hasMore: Boolean(cursor),
     loadMore: () => load(cursor),
     retry: () => load(posts.length ? cursor : null),
-    addPost: (post) => setPosts((old) => [post, ...old]),
+    addPost: (post) => setPosts((old) => [post, ...old.filter((p) => p._id !== post._id)]),
     removePost: (id) => setPosts((old) => old.filter((p) => p._id !== id)),
     updatePost: (id, changes) =>
       setPosts((old) => old.map((p) => (p._id === id ? { ...p, ...changes } : p))),

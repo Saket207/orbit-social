@@ -23,7 +23,7 @@ export default function DeletePostDialog({ postId, onClose, onDeleted }) {
 
   return (
     <Dialog open onClose={busy ? undefined : onClose} aria-labelledby="delete-title">
-      <DialogTitle id="delete-title" sx={{ fontWeight: 700 }}>Delete this post?</DialogTitle>
+      <DialogTitle id="delete-title">Delete this post?</DialogTitle>
       <DialogContent>
         <DialogContentText>Its likes and comments go too. This can't be undone.</DialogContentText>
       </DialogContent>

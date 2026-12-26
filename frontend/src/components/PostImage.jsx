@@ -5,8 +5,8 @@ import HeartIcon from '@mui/icons-material/FavoriteRounded';
 import { imageUrl } from '../api/client.js';
 
 const flash = keyframes`
-  0% { transform: scale(.4); opacity: 0 }
-  25% { transform: scale(1.1); opacity: 1 }
+  0% { transform: scale(.4) rotate(-20deg); opacity: 0 }
+  25% { transform: scale(1.1) rotate(0); opacity: 1 }
   70% { transform: scale(1); opacity: 1 }
   100% { transform: scale(1); opacity: 0 }`;
 
@@ -27,43 +27,19 @@ export default function PostImage({ post, onDoubleTap }) {
   }
 
   return (
-    <Box
-      onClick={handleTap}
-      sx={{
-        position: 'relative',
-        mx: 2,
-        mt: 1.5,
-        borderRadius: '14px',
-        overflow: 'hidden',
-        border: 1,
-        borderColor: 'divider',
-        bgcolor: 'background.default',
-        touchAction: 'manipulation',
-        userSelect: 'none',
-      }}
-    >
+    <Box onClick={handleTap} sx={{ position: 'relative', overflow: 'hidden', borderRadius: '3px', bgcolor: '#1a245614', touchAction: 'manipulation', userSelect: 'none' }}>
       <Box
         component="img"
         src={imageUrl(post._id)}
         alt={`Shared by ${post.username}`}
         loading="lazy"
-        sx={{ display: 'block', width: '100%', minHeight: 160, maxHeight: 520, objectFit: 'contain' }}
+        sx={{ display: 'block', width: '100%', minHeight: 160, maxHeight: 540, objectFit: 'contain' }}
       />
       {hearts > 0 && (
         <HeartIcon
           key={hearts}
           aria-hidden
-          sx={{
-            position: 'absolute',
-            inset: 0,
-            m: 'auto',
-            fontSize: 110,
-            color: '#fff',
-            filter: 'drop-shadow(0 3px 12px #1b214080)',
-            opacity: 0,
-            pointerEvents: 'none',
-            animation: `${flash} .8s ease-out`,
-          }}
+          sx={{ position: 'absolute', inset: 0, m: 'auto', fontSize: 120, color: '#fff', filter: 'drop-shadow(0 3px 12px #1a245699)', opacity: 0, pointerEvents: 'none', animation: `${flash} .8s ease-out` }}
         />
       )}
     </Box>

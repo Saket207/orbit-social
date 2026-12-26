@@ -1,99 +1,73 @@
-import { useEffect, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Box, Card, CardActionArea, Typography } from '@mui/material';
-import PhotoIcon from '@mui/icons-material/AddPhotoAlternateRounded';
+import { useEffect } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Box, Button, Typography } from '@mui/material';
 import { useAuth } from '../context/AuthContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
+import { useCompose, useNewPost } from '../context/ComposeContext.jsx';
 import { useFeed } from '../hooks/useFeed.js';
-import CreatePostDialog from '../components/CreatePostDialog.jsx';
+import { ink } from '../theme.js';
 import FeedList from '../components/FeedList.jsx';
 import FeedTabs from '../components/FeedTabs.jsx';
-import NavBar from '../components/NavBar.jsx';
-import TopBar from '../components/TopBar.jsx';
-import UserAvatar from '../components/UserAvatar.jsx';
+import Poster from '../components/Poster.jsx';
 
-const VIEWS = ['all', 'liked', 'discussed', 'mine'];
+const TABS = [
+  { id: 'latest', label: 'Latest', params: { sort: 'latest' } },
+  { id: 'liked', label: 'Most liked', params: { sort: 'likes' } },
+  { id: 'discussed', label: 'Discussed', params: { sort: 'comments' } },
+  { id: 'following', label: 'Following', params: { list: 'following' } },
+];
 
 export default function FeedPage() {
   const { user, requireLogin } = useAuth();
-  const toast = useToast();
-  const [creating, setCreating] = useState(false);
-
   // The open tab lives in the address (/?view=liked), so refresh and the back button work.
-  const [params, setParams] = useSearchParams();
-  const requested = VIEWS.includes(params.get('view')) ? params.get('view') : 'all';
-  const view = requested === 'mine' && !user ? 'all' : requested;
-  const feed = useFeed(view, user?.id);
+  const [search, setSearch] = useSearchParams();
+  const asked = TABS.find((tab) => tab.id === search.get('view')) ?? TABS[0];
+  const tab = asked.id === 'following' && !user ? TABS[0] : asked;
+  const feed = useFeed(tab.params, user?.id);
+  useNewPost(feed.addPost);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, [view]);
+    document.title = 'Orbit Social';
+  }, []);
 
-  const show = (next) => {
-    if (next === view) window.scrollTo({ top: 0, behavior: 'smooth' });
-    else setParams(next === 'all' ? {} : { view: next });
-  };
-  const openCreate = () => requireLogin() && setCreating(true);
-
-  function handleCreated(post) {
-    setCreating(false);
-    toast('Posted');
-    // A new post belongs at the top of these two tabs. From the others, go to "All posts".
-    if (view === 'all' || view === 'mine') {
-      feed.addPost(post);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    } else {
-      show('all');
-    }
+  function show(id) {
+    if (id === 'following' && !requireLogin()) return;
+    setSearch(id === 'latest' ? {} : { view: id });
   }
 
   return (
-    <>
-      <TopBar />
-      <Box
-        sx={{
-          display: 'flex',
-          alignItems: 'flex-start',
-          gap: 3,
-          maxWidth: 900,
-          mx: 'auto',
-          px: { xs: 1.5, sm: 3 },
-          pt: { xs: 2, md: 3 },
-          pb: { xs: 14, md: 6 },
-        }}
-      >
-        <NavBar
-          view={view}
-          onHome={() => show('all')}
-          onCreate={openCreate}
-          onMine={() => requireLogin() && show('mine')}
-        />
+    <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 2.5 }}>
+      <FeedPoster user={user} />
+      <FeedTabs tabs={TABS} value={tab.id} onChange={show} />
+      <FeedList
+        feed={feed}
+        canCreate={tab.id !== 'following'}
+        emptyText={tab.id === 'following' ? 'Follow people to see their posts here.' : 'No posts yet.'}
+      />
+    </Box>
+  );
+}
 
-        <Box component="main" sx={{ flex: 1, minWidth: 0, maxWidth: { xs: 620, md: 'none' }, mx: 'auto', display: 'grid', gap: 2 }}>
-          {view === 'mine' ? (
-            <Typography component="h1" variant="h2">My posts</Typography>
-          ) : (
-            <>
-              <Card>
-                <CardActionArea onClick={openCreate} sx={{ display: 'flex', alignItems: 'center', gap: 1.5, p: 2 }}>
-                  <UserAvatar username={user?.username} />
-                  <Typography color="text.secondary" sx={{ flexGrow: 1 }}>What's on your mind?</Typography>
-                  <PhotoIcon color="secondary" />
-                </CardActionArea>
-              </Card>
-              <FeedTabs view={view} onChange={show} />
-            </>
-          )}
+const solid = { bgcolor: ink.navy, color: ink.paper, '&:hover': { bgcolor: '#0f1537' } };
 
-          <FeedList
-            feed={feed}
-            onCreate={openCreate}
-            emptyText={view === 'mine' ? "You haven't posted anything yet." : 'No posts yet. Write the first one.'}
-          />
-        </Box>
+function FeedPoster({ user }) {
+  const { openCompose } = useCompose();
+  return (
+    <Poster
+      rings={{ at: { xs: '84% 108%', sm: '80% 118%' }, size: { xs: '32px', sm: '50px' } }}
+      sceneSx={{ top: { xs: '30%', sm: '-6%' }, bottom: { xs: '-14%', sm: '-6%' }, right: { xs: '-22%', sm: '-9%' }, width: { xs: '92%', sm: '64%' } }}
+      sx={{ borderRadius: '6px', minHeight: { xs: 350, sm: 310 }, p: { xs: 2.5, sm: 3.5 } }}
+    >
+      <Box sx={{ position: 'relative', maxWidth: { xs: 290, sm: 280 }, pointerEvents: 'none', '& a, & button': { pointerEvents: 'auto' } }}>
+        <Typography variant="h1">{user ? `What's new, ${user.username}?` : 'Send the internet a postcard'}</Typography>
+        <Typography sx={{ mt: 1.25, mb: 2, fontSize: 17, lineHeight: 1.35, fontWeight: 600 }}>
+          {user ? 'Pick a card, add a picture and send it to everyone.' : 'Write a postcard, add your stamp and see who writes back.'}
+        </Typography>
+        {user ? (
+          <Button variant="contained" onClick={openCompose} sx={solid}>Write a postcard</Button>
+        ) : (
+          <Button component={Link} to="/signup" variant="contained" sx={solid}>Get your stamp</Button>
+        )}
       </Box>
-
-      <CreatePostDialog open={creating} onClose={() => setCreating(false)} onCreated={handleCreated} />
-    </>
+    </Poster>
   );
 }
