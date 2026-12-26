@@ -2,6 +2,10 @@
 
 A mini social post app. Sign up, post text or a photo, and like and comment on what others share. The design takes its cues from the TaskPlanet app: a blue bar with a raised active icon, pill filters and white cards.
 
+**Live app:** https://orbit-social-virid.vercel.app
+
+The backend runs on a free plan that sleeps when nobody is using it, so the first visit can take about a minute.
+
 <p>
   <img src="docs/desktop.png" alt="The feed on a desktop" height="380">
   <img src="docs/phone.png" alt="The feed on a phone" height="380">
@@ -96,8 +100,8 @@ frontend/src
 
 ## Deploy
 
-1. **MongoDB Atlas:** create a free cluster and a database user, allow access from `0.0.0.0/0` (Render's free plan has no fixed address), and copy the connection string. Add `/orbit` before the `?`.
-2. **Render:** New > Blueprint, choose this repository, and paste the connection string as `MONGO_URI`. `render.yaml` does the rest.
+1. **MongoDB Atlas:** create a free cluster and a database user, and copy the connection string. Add `/orbit` before the `?`.
+2. **Render:** New > Blueprint, choose this repository, and paste the connection string as `MONGO_URI`. `render.yaml` does the rest. Then open the service's **Connect > Outbound** list and add those address ranges to the IP access list in Atlas, or the server can't reach the database.
 3. **Vercel:** import this repository, set the root directory to `frontend`, and add `VITE_API_URL` with the Render address.
 
-Render's free plan sleeps when nobody is using it, so the first visit can take about a minute.
+After adding or changing `VITE_API_URL`, redeploy on Vercel, because the address is built into the page.
