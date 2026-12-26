@@ -1,0 +1,16 @@
+# Render reads this file (New > Blueprint) and sets the backend up by itself.
+services:
+  - type: web
+    name: orbit-social-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: MONGO_URI
+        sync: false # Render asks for this once, so the password is never in the code
+      - key: JWT_SECRET
+        generateValue: true
