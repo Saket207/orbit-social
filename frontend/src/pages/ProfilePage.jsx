@@ -61,13 +61,12 @@ function Profile({ username }) {
       <Card elevation={0} sx={{ position: 'relative', overflow: 'hidden', p: { xs: 2.25, sm: 3 }, pt: '34px !important', ...riseIn }}>
         <Box sx={{ position: 'absolute', insetInline: 0, top: 0, height: 16, background: ribbon() }} />
         <Box sx={{ display: 'flex', gap: 2.5 }}>
-          <Box sx={{ position: 'relative', flexShrink: 0 }}>
-            <Tilt max={26} sx={{ width: 'fit-content' }}><Stamp username={username} art={profile.stamp} size={104} /></Tilt>
-            <Postmark city={profile.city} date={profile.createdAt} sx={{ position: 'absolute', left: 96, top: 64, width: 124, opacity: 0.7 }} />
-          </Box>
+          <Tilt max={26} sx={{ width: 'fit-content', height: 'fit-content', flexShrink: 0 }}><Stamp username={username} art={profile.stamp} size={104} /></Tilt>
           <Box sx={{ minWidth: 0, flexGrow: 1 }}>
             <Typography variant="h2" component="h1" sx={{ overflowWrap: 'anywhere' }}>{username}</Typography>
             <Typography color="text.secondary">{profile.city ? `${profile.city}, joined ${joined}` : `Joined ${joined}`}</Typography>
+            {/* Below the text, so a long name or city never runs into it. The left side overlaps the stamp. */}
+            <Postmark city={profile.city} date={profile.createdAt} sx={{ position: 'relative', display: 'block', ml: '-32px', mt: 0.5, width: 124, opacity: 0.7 }} />
           </Box>
         </Box>
         {profile.bio && <Typography sx={{ mt: 2.5, fontSize: 17, overflowWrap: 'anywhere' }}>{profile.bio}</Typography>}
