@@ -79,6 +79,7 @@ export function AuthProvider({ children }) {
       clearUnread: () => setUnread(0),
       login: async (form) => setSession(await api.login(form)),
       signup: async (form) => setSession(await api.signup(form)),
+      startDemo: async () => setSession(await api.demo()),
       logout: () => {
         setSession(null);
         navigate('/');

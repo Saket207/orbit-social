@@ -51,6 +51,7 @@ async function request(path, { method = 'GET', body, signal } = {}) {
 export const api = {
   signup: (body) => request('/auth/signup', { method: 'POST', body }),
   login: (body) => request('/auth/login', { method: 'POST', body }),
+  demo: () => request('/auth/demo', { method: 'POST' }),
   getFeed: (params, signal) => request(`/posts?${new URLSearchParams(params)}`, { signal }),
   createPost: (formData) => request('/posts', { method: 'POST', body: formData }),
   deletePost: (id) => request(`/posts/${id}`, { method: 'DELETE' }),

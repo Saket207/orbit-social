@@ -5,6 +5,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useCompose, useNewPost } from '../context/ComposeContext.jsx';
 import { useFeed } from '../hooks/useFeed.js';
 import { ink } from '../theme.js';
+import DemoButton from '../components/DemoButton.jsx';
 import FeedList from '../components/FeedList.jsx';
 import FeedTabs from '../components/FeedTabs.jsx';
 import Poster from '../components/Poster.jsx';
@@ -65,7 +66,10 @@ function FeedPoster({ user }) {
         {user ? (
           <Button variant="contained" onClick={openCompose} sx={solid}>Write a postcard</Button>
         ) : (
-          <Button component={Link} to="/signup" variant="contained" sx={solid}>Get your stamp</Button>
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 1.25 }}>
+            <DemoButton variant="contained" sx={solid} />
+            <Button component={Link} to="/signup" variant="outlined" sx={{ color: ink.navy, borderColor: ink.navy, bgcolor: ink.marigold }}>Sign up</Button>
+          </Box>
         )}
       </Box>
     </Poster>

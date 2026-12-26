@@ -1,3 +1,4 @@
+import { findDemoUser, seedDemo } from '../demo/seed.js';
 import User from '../models/User.js';
 import { createToken } from '../utils/token.js';
 import { HttpError } from '../utils/HttpError.js';
@@ -39,4 +40,10 @@ export async function login(req, res) {
     throw new HttpError(401, 'Email or password is incorrect');
   }
   sendSession(res, 200, user);
+}
+
+// Opens the shared demo account without a password, with its sample content put back in order.
+export async function demoLogin(req, res) {
+  await seedDemo();
+  sendSession(res, 200, await findDemoUser());
 }

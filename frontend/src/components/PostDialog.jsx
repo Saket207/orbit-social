@@ -9,7 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { focusRing, motion } from '../styles.js';
 import { ink } from '../theme.js';
 import { shrinkImage } from '../utils/image.js';
-import { DESIGNS, getDesign, PRINTS, printUrl } from '../utils/postcards.js';
+import { DESIGNS, EXAMPLES, getDesign, PRINTS, printUrl } from '../utils/postcards.js';
 import Stamp from './Stamp.jsx';
 
 const MAX_TEXT = 1000;
@@ -31,6 +31,7 @@ export default function PostDialog({ post, onClose, onDone }) {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [nextExample, setNextExample] = useState(0);
   const fileInput = useRef(null);
   const fullScreen = useMediaQuery((theme) => theme.breakpoints.down('sm'));
   const design = getDesign(designId);
@@ -76,6 +77,14 @@ export default function PostDialog({ post, onClose, onDone }) {
       setImage(new File([await res.blob()], `${id}.jpg`, { type: 'image/jpeg' }));
       setFlipped(false);
     });
+
+  function fillExample() {
+    const example = EXAMPLES[nextExample];
+    setNextExample((nextExample + 1) % EXAMPLES.length);
+    setText(example.text);
+    setDesignId(example.design);
+    pickPrint(example.print);
+  }
 
   const submit = () =>
     run(async () => {
@@ -128,6 +137,7 @@ export default function PostDialog({ post, onClose, onDone }) {
     >
       <Box sx={{ display: 'flex', alignItems: 'center', mb: 2 }}>
         <Typography id="post-dialog-title" variant="h2" sx={{ flexGrow: 1 }}>{post ? 'Edit post' : 'Write a postcard'}</Typography>
+        {!post && <Button onClick={fillExample} disabled={busy} sx={{ px: 1.5 }}>Autofill</Button>}
         <IconButton aria-label="Close" onClick={onClose} disabled={busy} edge="end"><CloseIcon /></IconButton>
       </Box>
 

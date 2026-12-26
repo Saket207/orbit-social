@@ -230,14 +230,38 @@ test('activity shows what others did, and opening it clears the count', async ()
 });
 
 test('a comment can be deleted by its writer or the post author, and nobody else', async () => {
-  const meera = await signup('meera');
+  const zoya = await signup('zoya');
   const { _id } = await newPost(asha, 'comments');
   const add = async () =>
     (await api.post(`/api/posts/${_id}/comments`).set(ravi).send({ text: 'x' })).body.comment._id;
   const [one, two] = [await add(), await add()];
   const remove = (auth, id) => api.delete(`/api/posts/${_id}/comments/${id}`).set(auth);
-  assert.equal((await remove(meera, one)).status, 404);
+  assert.equal((await remove(zoya, one)).status, 404);
   assert.equal((await remove(ravi, one)).body.commentsCount, 1);
   assert.equal((await remove(asha, two)).body.commentsCount, 0);
   assert.equal((await remove(asha, two)).status, 404);
+});
+
+test('the demo button opens a filled account and puts the samples back', async () => {
+  const first = await api.post('/api/auth/demo');
+  assert.equal(first.status, 200);
+  assert.equal(first.body.user.username, 'demo');
+  assert.equal(first.body.user.passwordHash, undefined);
+  const auth = { Authorization: `Bearer ${first.body.token}` };
+
+  const mine = async () => (await api.get('/api/posts?author=demo').set(auth)).body.posts;
+  const [post, other] = await mine();
+  assert.ok(post.likesCount > 0 && post.commentsCount > 0);
+  assert.ok((await api.get('/api/users/me').set(auth)).body.unread > 0);
+
+  // A visitor edits one sample, deletes another and likes a third.
+  await api.patch(`/api/posts/${post._id}`).set(auth).send({ text: 'changed' });
+  await api.delete(`/api/posts/${other._id}`).set(auth);
+  await api.post(`/api/posts/${post._id}/like`).set(auth);
+  await api.post('/api/auth/demo');
+
+  const after = await mine();
+  assert.deepEqual(after.map((p) => p.text), [post.text, other.text]);
+  assert.equal(after[0].likesCount, post.likesCount + 1);
+  assert.equal(await User.countDocuments({ username: 'demo' }), 1);
 });

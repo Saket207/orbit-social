@@ -61,4 +61,11 @@ export const PRINTS = [
   { id: 'photographer', label: 'Photographer' },
   { id: 'deep-space', label: 'Deep space' },
 ];
+
+// Filled in by the "Autofill" button when writing a postcard.
+export const EXAMPLES = [
+  { text: 'Best chai in the city, and a window seat. #coffee', design: 'sunset', print: 'coffee' },
+  { text: 'Looked up tonight and forgot what I was worried about. #space', design: 'space', print: 'earth' },
+  { text: 'Found an old film camera at the market. Any tips for a beginner? #photography', design: 'airmail', print: 'photographer' },
+];
 export const printUrl = (id, small) => `/prints/${small ? 'small/' : ''}${id}.jpg`;

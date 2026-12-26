@@ -5,9 +5,16 @@ import ShowIcon from '@mui/icons-material/VisibilityRounded';
 import HideIcon from '@mui/icons-material/VisibilityOffRounded';
 import { useAuth } from '../context/AuthContext.jsx';
 import { riseIn } from '../styles.js';
+import DemoButton from '../components/DemoButton.jsx';
 import Logo from '../components/Logo.jsx';
 import Poster from '../components/Poster.jsx';
 import ThemeToggle from '../components/ThemeToggle.jsx';
+
+// Details nobody has to think up, for anyone who only wants to see how signing up works.
+function sampleDetails() {
+  const username = `guest_${crypto.getRandomValues(new Uint32Array(1))[0].toString(36)}`;
+  return { username, email: `${username}@example.com`, password: crypto.randomUUID().slice(0, 13) };
+}
 
 // One page for both forms, because signup is login plus a username.
 export default function AuthPage({ mode }) {
@@ -57,6 +64,11 @@ export default function AuthPage({ mode }) {
             {isSignup ? 'You get your own stamp, made from your username.' : 'Log in to post, like and comment.'}
           </Typography>
 
+          <DemoButton variant="contained" color="secondary" size="large" fullWidth />
+          <Typography color="text.secondary" sx={{ mt: 1, mb: 3, textAlign: 'center' }}>
+            No form to fill in. It opens an account that already has posts.
+          </Typography>
+
           <Box component="form" onSubmit={submit} sx={{ display: 'grid', gap: 2 }}>
             {error && <Alert severity="error">{error}</Alert>}
             {isSignup && (
@@ -95,6 +107,7 @@ export default function AuthPage({ mode }) {
             <Button type="submit" variant="contained" size="large" loading={busy}>
               {isSignup ? 'Sign up' : 'Log in'}
             </Button>
+            {isSignup && <Button onClick={() => setForm(sampleDetails())}>Autofill sample details</Button>}
           </Box>
 
           <Typography sx={{ mt: 3, textAlign: 'center' }}>
