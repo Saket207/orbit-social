@@ -34,7 +34,7 @@ export default function Layout() {
           // Cards turning in 3D reach past the edge. Without this, phones would make the page wider.
           overflowX: 'clip',
           display: 'grid',
-          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '196px minmax(0, 620px)', lg: 'auto' },
+          gridTemplateColumns: { xs: 'minmax(0, 1fr)', md: '196px minmax(0, 620px)' },
           ...(showDiscover && { gridTemplateColumns: '196px minmax(0, 620px) 270px' }),
           justifyContent: 'center',
           alignItems: 'start',

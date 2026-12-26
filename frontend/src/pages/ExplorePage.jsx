@@ -22,8 +22,24 @@ export default function ExplorePage() {
     <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 3 }}>
       <Typography variant="h1">{tag ? `#${tag}` : 'Explore'}</Typography>
       <SearchBox initial={tag ? `#${tag}` : q} />
-      {q || tag ? <Results key={`${q}#${tag}`} q={q} tag={tag} /> : <Discover search={false} />}
+      {q || tag ? <Results key={`${q}#${tag}`} q={q} tag={tag} /> : <Browse />}
     </Box>
+  );
+}
+
+// Before a search: hashtags, people, and the posts with the most comments.
+function Browse() {
+  const { user } = useAuth();
+  const feed = useFeed({ sort: 'comments' }, user?.id);
+
+  return (
+    <>
+      <Discover search={false} />
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1fr)', gap: 1.5 }}>
+        <Typography component="h2" variant="h3">People are talking about</Typography>
+        <FeedList feed={feed} canCreate emptyText="No posts yet." />
+      </Box>
+    </>
   );
 }
 
